@@ -2,12 +2,17 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { loginSchema, type LoginInput } from "@foryou/shared";
-import { Card } from "@/components/ui/Card";
-import { TextField } from "@/components/ui/TextField";
-import { Button } from "@/components/ui/Button";
-import { ErrorBanner } from "@/components/ui/ErrorBanner";
+import { ApiError } from "@/lib/api-error";
+import { MailIcon } from "@/components/ui/icons";
 import { useLogin } from "@/features/auth/hooks";
+import { loginFormSchema, type LoginFormValues } from "@/features/auth/form-schemas";
+import {
+  ActionButton,
+  ApiErrorAlert,
+  Field,
+  PasswordField,
+  ScreenHeader,
+} from "@/features/auth/ui/components";
 
 // Seeded by `npm run db:seed` (see apps/api/src/db/seed.ts) — only ever
 // meaningful against a dev database, and `import.meta.env.DEV` is false in
@@ -21,6 +26,7 @@ const DEMO_ACCOUNTS = [
 ] as const;
 const DEMO_PASSWORD = "Password123";
 
+/** p5 — "مرحبًا بعودتك" sign-in. */
 export function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -30,83 +36,98 @@ export function LoginPage() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
+  } = useForm<LoginFormValues>({ resolver: zodResolver(loginFormSchema) });
+
+  const goHome = () => void navigate("/dashboard", { replace: true });
+
+  // An unverified account can't sign in — send the user to the resend screen
+  // (p9) for that address instead of leaving them at a dead-end error.
+  const onError = (error: unknown, email: string) => {
+    if (error instanceof ApiError && error.code === "EMAIL_NOT_VERIFIED") {
+      void navigate(`/verify-otp/resend?email=${encodeURIComponent(email)}`);
+    }
+  };
 
   const onSubmit = handleSubmit((data) => {
-    login.mutate(data, { onSuccess: () => void navigate("/dashboard", { replace: true }) });
+    login.mutate(data, { onSuccess: goHome, onError: (e) => onError(e, data.email) });
   });
 
-  function loginAsDemo(email: string) {
-    login.mutate(
-      { email, password: DEMO_PASSWORD },
-      { onSuccess: () => void navigate("/dashboard", { replace: true }) },
-    );
-  }
+  const fe = (m?: string) => (m ? t(m) : undefined);
 
   return (
-    <Card>
-      <h1 className="font-display text-xl font-bold text-neutral-900">{t("auth.login.title")}</h1>
-      <p className="mt-1 text-sm leading-relaxed text-neutral-600">{t("auth.login.subtitle")}</p>
+    <>
+      <ScreenHeader
+        title={
+          <>
+            {t("auth.login.title")} <span aria-hidden="true">👋</span>
+          </>
+        }
+        subtitle={t("auth.login.subtitle")}
+      />
 
-      <form onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-4">
-        <ErrorBanner error={login.error} />
+      <form onSubmit={onSubmit} noValidate className="fy-stack mt-7">
+        <ApiErrorAlert error={login.error} />
 
-        <TextField
+        <Field
           label={t("auth.login.email")}
           type="email"
+          inputMode="email"
           autoComplete="email"
-          error={errors.email?.message}
+          dir="auto"
+          icon={<MailIcon />}
+          error={fe(errors.email?.message)}
           {...register("email")}
         />
-        <TextField
+        <PasswordField
           label={t("auth.login.password")}
-          type="password"
           autoComplete="current-password"
-          error={errors.password?.message}
+          error={fe(errors.password?.message)}
           {...register("password")}
         />
 
-        <div className="text-end">
-          <Link
-            to="/forgot-password"
-            className="text-sm font-medium text-brand-700 hover:underline"
-          >
+        <div className="-mt-0.5 mb-2 text-start">
+          <Link to="/forgot-password" className="fy-link text-[14px]">
             {t("auth.login.forgotPassword")}
           </Link>
         </div>
 
-        <Button type="submit" loading={login.isPending}>
+        <ActionButton type="submit" loading={login.isPending}>
           {t("auth.login.submit")}
-        </Button>
+        </ActionButton>
       </form>
 
-      <p className="mt-6 text-center text-sm text-neutral-600">
+      <p className="fy-footnote mt-8">
         {t("auth.login.noAccount")}{" "}
-        <Link to="/register" className="font-semibold text-brand-700 hover:underline">
+        <Link to="/register" className="fy-link">
           {t("auth.login.createAccount")}
         </Link>
       </p>
 
       {import.meta.env.DEV && (
-        <div className="mt-6 border-t border-dashed border-neutral-200 pt-4">
-          <p className="text-center text-xs font-medium text-neutral-500">
+        <div className="mt-8 border-t border-dashed border-[var(--fy-border-strong)] pt-4">
+          <p className="text-center text-xs font-medium text-[var(--fy-muted)]">
             {t("auth.login.demoLoginTitle")}
           </p>
           <div className="mt-3 grid grid-cols-2 gap-2">
             {DEMO_ACCOUNTS.map(({ email, labelKey }) => (
-              <Button
+              <button
                 key={email}
                 type="button"
-                variant="secondary"
-                loading={login.isPending}
-                onClick={() => loginAsDemo(email)}
+                disabled={login.isPending}
+                className="fy-button fy-button--secondary !min-h-10 !px-2 !text-[13px]"
+                onClick={() =>
+                  login.mutate(
+                    { email, password: DEMO_PASSWORD },
+                    { onSuccess: goHome, onError: (e) => onError(e, email) },
+                  )
+                }
               >
                 {t(labelKey)}
-              </Button>
+              </button>
             ))}
           </div>
         </div>
       )}
-    </Card>
+    </>
   );
 }

@@ -10,16 +10,27 @@ import { create } from "zustand";
 interface AuthState {
   accessToken: string | null;
   status: "idle" | "authenticated" | "anonymous";
+  /** True when a signed-in session ended on its own (refresh token
+   * expired/revoked) rather than by logging out — ProtectedRoute then shows
+   * the "session expired" screen (design p13) instead of a bare redirect. */
+  sessionExpired: boolean;
   setAccessToken: (token: string | null) => void;
   setStatus: (status: AuthState["status"]) => void;
+  expireSession: () => void;
   clear: () => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
   accessToken: null,
   status: "idle",
+  sessionExpired: false,
   setAccessToken: (token) =>
-    set({ accessToken: token, status: token ? "authenticated" : "anonymous" }),
+    set({
+      accessToken: token,
+      status: token ? "authenticated" : "anonymous",
+      ...(token ? { sessionExpired: false } : {}),
+    }),
   setStatus: (status) => set({ status }),
-  clear: () => set({ accessToken: null, status: "anonymous" }),
+  expireSession: () => set({ accessToken: null, status: "anonymous", sessionExpired: true }),
+  clear: () => set({ accessToken: null, status: "anonymous", sessionExpired: false }),
 }));

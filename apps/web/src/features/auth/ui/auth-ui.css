@@ -1,0 +1,890 @@
+/*
+ * Shared pre-app screens (splash, onboarding, auth, account setup).
+ *
+ * Every value below was sampled from the "الصفحات المشتركة" design rasters
+ * (1125×2000 @3x → a 375×667 CSS-px phone) so the screens read as one
+ * system. Layout is mobile-first; the tablet/desktop rules only widen the
+ * column and enlarge the decoration — they never re-compose the screen.
+ */
+
+.fy-screen {
+  --fy-bg: #fcf9f5;
+  --fy-ink: #033f44; /* headings */
+  --fy-ink-soft: #0f474b;
+  --fy-text: #5f6d72; /* body copy */
+  --fy-muted: #8b979a; /* placeholders, captions */
+  --fy-border: #e3e3de;
+  --fy-border-strong: #cfd3cf;
+  --fy-surface: #ffffff;
+  --fy-surface-soft: rgb(255 255 255 / 0.72);
+  --fy-teal-start: #0d6567;
+  --fy-teal-end: #06494c;
+  --fy-teal: #0a585a;
+  --fy-mint: #e8f3ef;
+  --fy-mint-strong: #d3e8e0;
+  --fy-gold: #d08713;
+  --fy-gold-soft: #e9a93a;
+  --fy-success: #2f9e5b;
+  --fy-danger: #d64545;
+  --fy-danger-soft: #fdf0ef;
+  --fy-info-soft: #f2f5f7;
+
+  --fy-radius-field: 12px;
+  --fy-radius-button: 16px;
+  --fy-radius-card: 16px;
+  --fy-shadow-button: 0 12px 24px -10px rgb(6 73 76 / 0.55), 0 2px 4px rgb(6 73 76 / 0.12);
+  --fy-shadow-card: 0 1px 2px rgb(13 46 44 / 0.04), 0 6px 18px -8px rgb(13 46 44 / 0.12);
+
+  --fy-gutter: 24px;
+  --fy-column: 400px;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--fy-bg);
+  color: var(--fy-ink);
+  font-family: "Tajawal", var(--font-sans);
+}
+
+[dir="ltr"] .fy-screen {
+  font-family: var(--font-sans);
+}
+
+.fy-screen h1,
+.fy-screen h2,
+.fy-screen h3 {
+  font-family: inherit;
+  letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------- decoration */
+
+.fy-decor {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  max-width: none;
+}
+
+/* Green/gold corner — always the physical top-left, as in the design. */
+.fy-decor--top {
+  top: 0;
+  left: 0;
+  width: clamp(360px, 105vw, 560px);
+  height: auto;
+}
+
+.fy-decor--bottom {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: clamp(110px, 33vw, 230px);
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.fy-decor--onboarding-corner {
+  bottom: 0;
+  left: 0;
+  width: clamp(150px, 42vw, 260px);
+  height: auto;
+}
+
+/* --------------------------------------------------------------- top bar */
+
+.fy-topbar {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(env(safe-area-inset-top) + 14px) 14px 0;
+  direction: ltr; /* back stays on the left over the corner art in both languages */
+  pointer-events: none;
+}
+
+.fy-topbar > * {
+  pointer-events: auto;
+}
+
+.fy-back {
+  display: inline-flex;
+  height: 44px;
+  width: 44px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #fff;
+  transition: background-color 150ms;
+}
+
+.fy-back:hover {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.fy-back:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.fy-lang {
+  margin-inline-start: auto;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fy-ink-soft);
+  background: var(--fy-surface-soft);
+  border: 1px solid var(--fy-border);
+  backdrop-filter: blur(6px);
+}
+
+/* ---------------------------------------------------------------- column */
+
+.fy-column {
+  position: relative;
+  margin-inline: auto;
+  display: flex;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: calc(var(--fy-column) + 2 * var(--fy-gutter));
+  flex-direction: column;
+  padding: calc(env(safe-area-inset-top) + 56px) var(--fy-gutter)
+    calc(env(safe-area-inset-bottom) + 72px);
+}
+
+.fy-logo {
+  display: block;
+  width: 104px;
+  height: 104px;
+  margin-inline: auto;
+  border-radius: 999px;
+  object-fit: contain;
+}
+
+.fy-logo--sm {
+  width: 84px;
+  height: 84px;
+}
+
+.fy-illustration {
+  display: block;
+  margin-inline: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.fy-title {
+  margin-top: 22px;
+  text-align: center;
+  font-size: 32px;
+  line-height: 1.3;
+  font-weight: 800;
+  color: var(--fy-ink);
+  text-wrap: balance;
+}
+
+.fy-subtitle {
+  margin-top: 8px;
+  text-align: center;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--fy-text);
+  text-wrap: pretty;
+}
+
+.fy-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------------------------------------------------------------- fields */
+
+.fy-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fy-field__label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fy-ink);
+}
+
+.fy-field__required {
+  color: var(--fy-danger);
+  margin-inline-start: 2px;
+}
+
+.fy-field__box {
+  position: relative;
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--fy-border);
+  border-radius: var(--fy-radius-field);
+  background: var(--fy-surface-soft);
+  padding-inline: 14px;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms,
+    background-color 150ms;
+}
+
+.fy-field__box:focus-within {
+  border-color: var(--fy-teal);
+  background: var(--fy-surface);
+  box-shadow: 0 0 0 4px rgb(10 88 90 / 0.1);
+}
+
+.fy-field__box[data-invalid="true"] {
+  border-color: var(--fy-danger);
+}
+
+.fy-field__box[data-invalid="true"]:focus-within {
+  box-shadow: 0 0 0 4px rgb(214 69 69 / 0.1);
+}
+
+/* p11 / p16 variant — the label sits inside the box above the value. */
+.fy-field__box--stacked {
+  min-height: 62px;
+  align-items: center;
+  padding-block: 8px;
+}
+
+.fy-field__stack {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fy-field__stack .fy-field__label {
+  font-size: 13px;
+}
+
+.fy-field__icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  color: var(--fy-ink-soft);
+}
+
+.fy-field__input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  padding-block: 12px;
+  font-size: 15px;
+  color: var(--fy-ink);
+  outline: none;
+}
+
+.fy-field__box--stacked .fy-field__input {
+  padding-block: 2px;
+  font-size: 14px;
+}
+
+.fy-field__input::placeholder {
+  color: var(--fy-muted);
+}
+
+.fy-field__toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 32px;
+  width: 32px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: var(--fy-ink-soft);
+}
+
+.fy-field__toggle:focus-visible {
+  outline: 2px solid var(--fy-teal);
+}
+
+.fy-field__hint {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--fy-muted);
+}
+
+.fy-field__error {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--fy-danger);
+}
+
+.fy-field__prefix {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid var(--fy-border);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--fy-ink);
+  direction: ltr;
+}
+
+.fy-flag-eg {
+  display: inline-block;
+  width: 22px;
+  height: 15px;
+  border-radius: 3px;
+  background: linear-gradient(#ce1126 0 33.3%, #fff 33.3% 66.6%, #000 66.6%);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06);
+}
+
+.fy-select {
+  appearance: none;
+  background-image: none;
+}
+
+/* --------------------------------------------------------------- buttons */
+
+.fy-button {
+  position: relative;
+  display: inline-flex;
+  min-height: 52px;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--fy-radius-button);
+  padding: 8px 56px;
+  font-size: 17px;
+  font-weight: 700;
+  transition:
+    transform 120ms,
+    box-shadow 150ms,
+    opacity 150ms,
+    filter 150ms;
+}
+
+.fy-button:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.fy-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.fy-button:focus-visible {
+  outline: 2px solid var(--fy-gold);
+  outline-offset: 3px;
+}
+
+.fy-button--primary {
+  color: #fff;
+  background: linear-gradient(90deg, var(--fy-teal-start), var(--fy-teal) 45%, var(--fy-teal-end));
+  box-shadow: var(--fy-shadow-button);
+}
+
+[dir="rtl"] .fy-button--primary {
+  background: linear-gradient(270deg, var(--fy-teal-end), var(--fy-teal) 55%, var(--fy-teal-start));
+}
+
+.fy-button--primary:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.fy-button--secondary {
+  min-height: 46px;
+  font-size: 15px;
+  color: var(--fy-ink);
+  background: var(--fy-surface-soft);
+  border: 1px solid var(--fy-border-strong);
+}
+
+.fy-button--secondary:hover:not(:disabled) {
+  background: var(--fy-surface);
+  border-color: var(--fy-teal);
+}
+
+/* The round arrow badge sits at the inline-end (left in Arabic), as drawn. */
+.fy-button__badge {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 50%;
+  display: inline-flex;
+  height: 34px;
+  width: 34px;
+  transform: translateY(-50%);
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.13);
+  color: #fff;
+}
+
+.fy-button--secondary .fy-button__badge {
+  background: transparent;
+  color: var(--fy-ink);
+}
+
+/* Onboarding "next" uses a bare chevron instead of the round badge. */
+.fy-button__chevron {
+  position: absolute;
+  right: 18px; /* drawn on the right in the RTL design too */
+  top: 50%;
+  transform: translateY(-50%);
+  color: #fff;
+}
+
+.fy-spinner {
+  display: inline-block;
+  height: 20px;
+  width: 20px;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  animation: fy-spin 0.8s linear infinite;
+}
+
+.fy-button--secondary .fy-spinner {
+  border-color: rgb(10 88 90 / 0.25);
+  border-top-color: var(--fy-teal);
+}
+
+@keyframes fy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.fy-link {
+  font-weight: 700;
+  color: var(--fy-gold);
+  text-underline-offset: 3px;
+}
+
+.fy-link:hover {
+  text-decoration: underline;
+}
+
+.fy-link:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.fy-footnote {
+  text-align: center;
+  font-size: 14px;
+  color: var(--fy-text);
+}
+
+.fy-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--fy-text);
+}
+
+.fy-divider::before,
+.fy-divider::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--fy-border);
+}
+
+/* ------------------------------------------------------------ OTP input */
+
+.fy-otp {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  direction: ltr; /* digits are entered left-to-right in both languages */
+}
+
+.fy-otp__cell {
+  aspect-ratio: 1 / 0.95;
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--fy-border);
+  border-radius: 10px;
+  background: var(--fy-surface-soft);
+  text-align: center !important;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--fy-ink);
+  outline: none;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.fy-otp__cell:focus {
+  border: 1.5px solid var(--fy-ink-soft);
+  box-shadow: 0 0 0 4px rgb(10 88 90 / 0.08);
+}
+
+.fy-otp[data-invalid="true"] .fy-otp__cell {
+  border-color: var(--fy-danger);
+}
+
+/* ---------------------------------------------------------------- cards */
+
+.fy-card {
+  border: 1px solid var(--fy-border);
+  border-radius: var(--fy-radius-card);
+  background: var(--fy-surface-soft);
+  box-shadow: var(--fy-shadow-card);
+}
+
+.fy-icon-tile {
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 48px;
+  width: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: var(--fy-mint);
+  color: var(--fy-ink-soft);
+}
+
+.fy-icon-tile--sm {
+  height: 38px;
+  width: 38px;
+  border-radius: 11px;
+}
+
+.fy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 14px;
+  background: var(--fy-info-soft);
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--fy-text);
+}
+
+.fy-note__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 22px;
+  width: 22px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--fy-ink-soft);
+  color: #fff;
+}
+
+.fy-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.fy-alert--error {
+  background: var(--fy-danger-soft);
+  color: #a83232;
+  border: 1px solid #f3cfcc;
+}
+
+.fy-alert--success {
+  background: var(--fy-mint);
+  color: var(--fy-ink-soft);
+  border: 1px solid var(--fy-mint-strong);
+}
+
+/* ------------------------------------------------------- step indicator */
+
+.fy-steps {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.fy-steps__item {
+  display: flex;
+  width: 76px;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--fy-text);
+}
+
+.fy-steps__item[data-state="current"],
+.fy-steps__item[data-state="done"] {
+  color: var(--fy-ink);
+  font-weight: 700;
+}
+
+.fy-steps__dot {
+  display: inline-flex;
+  height: 24px;
+  width: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--fy-mint-strong);
+  color: var(--fy-ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fy-steps__item[data-state="current"] .fy-steps__dot,
+.fy-steps__item[data-state="done"] .fy-steps__dot {
+  background: var(--fy-ink-soft);
+  color: #fff;
+  box-shadow: 0 0 0 4px rgb(15 71 75 / 0.12);
+}
+
+.fy-steps__line {
+  margin-top: 11px;
+  height: 2px;
+  min-width: 14px;
+  max-width: 44px;
+  flex: 1 1 44px;
+  border-radius: 2px;
+  background: var(--fy-mint-strong);
+}
+
+.fy-steps__line[data-done="true"] {
+  background: var(--fy-ink-soft);
+}
+
+/* ---------------------------------------------------------- role cards */
+
+.fy-role {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--fy-border);
+  border-radius: var(--fy-radius-card);
+  background: var(--fy-surface-soft);
+  padding: 10px 12px;
+  overflow: hidden;
+  text-align: start;
+  box-shadow: var(--fy-shadow-card);
+  cursor: pointer;
+  transition:
+    border-color 150ms,
+    background-color 150ms,
+    box-shadow 150ms;
+}
+
+.fy-role:hover {
+  border-color: var(--fy-border-strong);
+}
+
+.fy-role[data-selected="true"] {
+  border: 1.5px solid var(--fy-teal);
+  background: #eef6f3;
+}
+
+.fy-role:focus-within {
+  box-shadow: 0 0 0 4px rgb(10 88 90 / 0.12);
+}
+
+.fy-role__img {
+  width: 100px;
+  flex-shrink: 0;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  /* The extracts carry a soft glow margin; scale the art (not the box) so it
+   * reads at the drawn size without squeezing the text column. */
+  transform: scale(1.3);
+}
+
+.fy-role__check {
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 26px;
+  width: 26px;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid var(--fy-border-strong);
+  border-radius: 7px;
+  background: #fff;
+  color: #fff;
+}
+
+.fy-role[data-selected="true"] .fy-role__check {
+  border-color: var(--fy-ink-soft);
+  background: var(--fy-ink-soft);
+}
+
+/* ---------------------------------------------------------- onboarding */
+
+.fy-dots {
+  display: flex;
+  direction: ltr; /* progress runs left → right, as drawn */
+  justify-content: center;
+  gap: 10px;
+}
+
+.fy-dots__dot {
+  height: 8px;
+  width: 8px;
+  border-radius: 999px;
+  background: #c4dcd6;
+  transition:
+    background-color 200ms,
+    transform 200ms;
+}
+
+.fy-dots__dot[aria-current="true"] {
+  background: var(--fy-ink);
+  transform: scale(1.12);
+}
+
+.fy-onboarding-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: contain;
+  /* Feather the opaque cream edges of slides 1 & 3 into the page ground. */
+  mask-image: radial-gradient(120% 95% at 50% 50%, #000 70%, transparent 100%);
+}
+
+.fy-title-gold {
+  background: linear-gradient(90deg, #c47d10, var(--fy-gold-soft));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.fy-slide-enter {
+  animation: fy-slide-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes fy-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* -------------------------------------------------------------- splash */
+
+.fy-splash {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: radial-gradient(120% 80% at 50% 40%, #0b4a46 0%, #07332f 55%, #052622 100%);
+}
+
+.fy-splash__art {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  transform: translateX(-50%);
+  /* Wider than the art (tablet/desktop): fade its long edges into the ground. */
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+@media (max-aspect-ratio: 9/16) {
+  .fy-splash__art {
+    mask-image: none;
+  }
+}
+
+/* The live spinner sits exactly where the static one was drawn (62.6% down). */
+.fy-splash__spinner {
+  position: absolute;
+  left: 50%;
+  top: 62.6%;
+  height: 6.2dvh;
+  width: 6.2dvh;
+  min-height: 34px;
+  min-width: 34px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  border: 3px solid rgb(255 255 255 / 0.12);
+  border-top-color: #e7a83c;
+  border-right-color: #e7a83c;
+  animation: fy-spin 1s linear infinite;
+}
+
+/* -------------------------------------------------------- responsiveness */
+
+@media (max-height: 700px) {
+  .fy-column {
+    padding-top: calc(env(safe-area-inset-top) + 28px);
+  }
+  .fy-logo {
+    width: 88px;
+    height: 88px;
+  }
+  .fy-title {
+    margin-top: 16px;
+    font-size: 27px;
+  }
+}
+
+@media (max-width: 359px) {
+  .fy-screen {
+    --fy-gutter: 16px;
+  }
+  .fy-title {
+    font-size: 25px;
+  }
+  .fy-otp {
+    gap: 6px;
+  }
+  .fy-role__img {
+    width: 84px;
+  }
+  .fy-steps__item {
+    width: 60px;
+    font-size: 10.5px;
+  }
+}
+
+@media (min-width: 768px) {
+  .fy-screen {
+    --fy-column: 440px;
+  }
+  .fy-column {
+    padding-top: calc(env(safe-area-inset-top) + 64px);
+    padding-bottom: 120px;
+  }
+  .fy-topbar {
+    padding-inline: 24px;
+    padding-top: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fy-splash__spinner,
+  .fy-spinner {
+    animation-duration: 2.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+}

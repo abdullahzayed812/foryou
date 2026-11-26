@@ -46,6 +46,11 @@ export function useUpdateMerchantProfile() {
   });
 }
 
+export function useAddMerchantRole() {
+  const invalidateMe = useInvalidateMe();
+  return useMutation({ mutationFn: usersApi.addMerchantRole, onSuccess: invalidateMe });
+}
+
 export function useChangePassword() {
   return useMutation({ mutationFn: authApi.changePassword });
 }

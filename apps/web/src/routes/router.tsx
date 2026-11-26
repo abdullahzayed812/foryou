@@ -5,12 +5,19 @@ import { ProtectedRoute } from "./ProtectedRoute";
 import { RoleRoute } from "./RoleRoute";
 import { ChooseRolePage } from "@/features/auth/pages/ChooseRolePage";
 import { LoginPage } from "@/features/auth/pages/LoginPage";
-import { RegisterCustomerPage } from "@/features/auth/pages/RegisterCustomerPage";
-import { RegisterSellerPage } from "@/features/auth/pages/RegisterSellerPage";
-import { RegisterMerchantPage } from "@/features/auth/pages/RegisterMerchantPage";
-import { VerifyOtpPage } from "@/features/auth/pages/VerifyOtpPage";
+import { RegisterPage } from "@/features/auth/pages/RegisterPage";
+import { ProfileIntroPage, ProfileStepPage } from "@/features/auth/pages/CompleteProfilePage";
+import { VerifyOtpPage, ResendVerificationPage } from "@/features/auth/pages/VerifyOtpPage";
 import { ForgotPasswordPage } from "@/features/auth/pages/ForgotPasswordPage";
 import { ResetPasswordPage } from "@/features/auth/pages/ResetPasswordPage";
+import {
+  AccessDeniedPage,
+  SessionExpiredPage,
+  SetupCompletePage,
+} from "@/features/auth/pages/StatusPages";
+import { SplashPage } from "@/features/onboarding/pages/SplashPage";
+import { OnboardingPage } from "@/features/onboarding/pages/OnboardingPage";
+import type { AuthRouteHandle } from "@/layouts/AuthLayout";
 import { DashboardPage } from "@/features/auth/pages/DashboardPage";
 import { BrowsePage } from "@/features/catalog/pages/BrowsePage";
 import { ProductDetailPage } from "@/features/catalog/pages/ProductDetailPage";
@@ -57,21 +64,36 @@ import { ProfilePage } from "@/features/auth/pages/ProfilePage";
 import { SettingsPage } from "@/features/settings/pages/SettingsPage";
 import { NotificationSettingsPage } from "@/features/settings/pages/NotificationSettingsPage";
 
+const back = (to: NonNullable<AuthRouteHandle["back"]>): AuthRouteHandle => ({ back: to });
+
 export const router = createBrowserRouter([
   // Public marketing page — full-bleed, so it sits outside AuthLayout's
   // centered max-w-md shell rather than inside it.
   { path: "/", element: <LandingPage /> },
+
+  // ---- shared pre-app screens (design "الصفحات المشتركة" p1–p20) ----
+  { path: "/welcome", element: <SplashPage /> },
+  { path: "/onboarding", element: <OnboardingPage /> },
   {
     element: <AuthLayout />,
     children: [
-      { path: "/register", element: <ChooseRolePage /> },
-      { path: "/register/customer", element: <RegisterCustomerPage /> },
-      { path: "/register/seller", element: <RegisterSellerPage /> },
-      { path: "/register/merchant", element: <RegisterMerchantPage /> },
       { path: "/login", element: <LoginPage /> },
-      { path: "/verify-otp", element: <VerifyOtpPage /> },
-      { path: "/forgot-password", element: <ForgotPasswordPage /> },
-      { path: "/reset-password", element: <ResetPasswordPage /> },
+      { path: "/register", element: <RegisterPage /> },
+      // Pre-redesign per-role sign-up links now enter the shared flow with
+      // that role preselected on p20.
+      { path: "/register/customer", element: <Navigate to="/register?role=customer" replace /> },
+      { path: "/register/seller", element: <Navigate to="/register?role=seller" replace /> },
+      { path: "/register/merchant", element: <Navigate to="/register?role=merchant" replace /> },
+      { path: "/register/role", element: <ChooseRolePage />, handle: back("/register") },
+      { path: "/register/profile", element: <ProfileIntroPage />, handle: back("/register/role") },
+      { path: "/register/profile/:step", element: <ProfileStepPage />, handle: back("history") },
+      { path: "/register/done", element: <SetupCompletePage /> },
+      { path: "/verify-otp", element: <VerifyOtpPage />, handle: back("/login") },
+      { path: "/verify-otp/resend", element: <ResendVerificationPage />, handle: back("/login") },
+      { path: "/forgot-password", element: <ForgotPasswordPage />, handle: back("/login") },
+      { path: "/reset-password", element: <ResetPasswordPage />, handle: back("/login") },
+      { path: "/session-expired", element: <SessionExpiredPage />, handle: back("/login") },
+      { path: "/access-denied", element: <AccessDeniedPage />, handle: back("history") },
     ],
   },
   {

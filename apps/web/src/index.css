@@ -2,6 +2,7 @@
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/bricolage-grotesque";
 @import "./features/marketing/pages/LandingPage.css";
+@import "./features/auth/ui/auth-ui.css";
 
 @theme {
   --font-sans:

@@ -54,14 +54,14 @@
       "signIn": "Sign in"
     },
     "login": {
-      "title": "Sign in",
-      "subtitle": "Welcome back to FOR YOU.",
+      "title": "Welcome back",
+      "subtitle": "Sign in to your FOR YOU account",
       "email": "Email address",
       "password": "Password",
       "forgotPassword": "Forgot password?",
       "submit": "Sign in",
-      "noAccount": "New to FOR YOU?",
-      "createAccount": "Create an account",
+      "noAccount": "Don't have an account?",
+      "createAccount": "Create account",
       "demoLoginTitle": "Dev quick login (seeded accounts)",
       "demoLoginCustomer": "Log in as Customer",
       "demoLoginSeller": "Log in as Seller",
@@ -105,24 +105,27 @@
     },
     "forgotPassword": {
       "title": "Forgot your password?",
-      "subtitle": "Enter your account email and we'll send you a link to set a new password.",
+      "subtitle": "Enter the email linked to your account to start recovering your password.",
       "email": "Email address",
-      "submit": "Send reset link",
+      "submit": "Send recovery link",
       "backToLogin": "Back to sign in",
-      "sentTitle": "Check your inbox",
-      "sentBody": "If an account exists for {{email}}, a password reset link is on its way. The link expires in 30 minutes."
+      "sentTitle": "Recovery link sent",
+      "sentBody": "If an account is linked to {{email}}, a password recovery link is on its way. The link expires in 30 minutes.",
+      "resend": "Resend link"
     },
     "resetPassword": {
-      "title": "Set a new password",
-      "subtitle": "Choose a new password for your account.",
+      "title": "Reset your password",
+      "subtitle": "Create a new password for your account.",
       "newPassword": "New password",
-      "confirmPassword": "Confirm new password",
+      "confirmPassword": "Confirm password",
       "mismatch": "The two passwords don't match.",
-      "submit": "Update password",
+      "submit": "Change password",
       "requestNew": "Request a new reset link",
-      "doneTitle": "Password updated",
-      "doneBody": "Your password has been changed and every other session was signed out. You can now sign in with your new password.",
-      "goToLogin": "Go to sign in"
+      "doneTitle": "Password changed successfully",
+      "doneBody": "You can now sign in with your new password.",
+      "goToLogin": "Sign in",
+      "newPasswordPh": "Enter your new password",
+      "confirmPasswordPh": "Re-enter your new password"
     },
     "errors": {
       "VALIDATION_FAILED": "Please check the highlighted fields.",
@@ -135,7 +138,120 @@
       "TOKEN_INVALID": "This link is invalid or has expired — request a new one.",
       "RATE_LIMITED": "Too many attempts. Please wait a moment and try again.",
       "UNAUTHENTICATED": "Please sign in to continue.",
-      "INTERNAL_ERROR": "Something went wrong. Please try again."
+      "INTERNAL_ERROR": "Something went wrong. Please try again.",
+      "TOKEN_EXPIRED": "Your session expired. Please sign in again.",
+      "MAINTENANCE_MODE": "The platform is under maintenance. Please try again shortly.",
+      "NETWORK_ERROR": "Couldn't reach the server. Check your connection and try again."
+    },
+    "signup": {
+      "title": "Create a new account",
+      "subtitle": "Start your journey on FOR YOU",
+      "fullName": "Full name",
+      "email": "Email address",
+      "password": "Password",
+      "confirmPassword": "Confirm password",
+      "submit": "Create account"
+    },
+    "roles": {
+      "title": "Choose your role on FOR YOU",
+      "subtitle": "Pick the role, or roles, that fit you to continue.",
+      "customerDesc": "Requests the products they're looking for, receives seller offers and compares them before choosing.",
+      "sellerDesc": "Receives matching customer requests and makes offers to source imported products from abroad.",
+      "merchantDesc": "Lists ready imported products already available in Egypt through FOR YOU EXPRESS.",
+      "multiHint": "You can pick more than one role if that matches how you'll use the platform.",
+      "allowedTitle": "Allowed combinations",
+      "only": "{{role}} only",
+      "blockedTitle": "Not allowed",
+      "blockedBody": "The customer and seller roles can't be combined on the same account.",
+      "blockedAll": "So all three roles can't be selected together.",
+      "pickOne": "Pick at least one role to continue.",
+      "continue": "Continue",
+      "names": {
+        "customer": "Customer",
+        "seller": "Seller",
+        "merchant": "Merchant"
+      }
+    },
+    "profile": {
+      "introTitle": "Complete your account",
+      "introSubtitle": "A few simple steps and you're ready to use FOR YOU.",
+      "setupLabel": "Account setup",
+      "start": "Start account setup",
+      "next": "Next",
+      "edit": "Edit",
+      "steps": {
+        "personal": "Personal details",
+        "contact": "Contact details",
+        "business": "Business details",
+        "review": "Review"
+      },
+      "stepDesc": {
+        "personal": "Add your basic information, like your name and how you appear on the platform.",
+        "contact": "Add your contact details so we can stay in touch.",
+        "business": "Tell us about your business so we can match you with the right requests."
+      },
+      "personal": {
+        "title": "Your personal details",
+        "subtitle": "Enter your basic details to finish setting up your account.",
+        "firstNamePh": "Enter your first name",
+        "lastNamePh": "Enter your last name",
+        "displayName": "Name shown on the platform",
+        "displayNamePh": "Enter the name others will see",
+        "displayNameHint": "Customers will see this as your business name on the platform."
+      },
+      "contact": {
+        "title": "Contact details",
+        "subtitle": "Enter the contact details needed to finish setting up your account.",
+        "emailPh": "Enter your email",
+        "emailHint": "We'll use this email to contact you about your account and orders.",
+        "phonePh": "Enter your phone number",
+        "phoneHint": "We'll use your phone number to contact you about your account and orders.",
+        "egypt": "Egypt +20",
+        "governoratePh": "e.g. Cairo",
+        "cityPh": "e.g. Nasr City"
+      },
+      "business": {
+        "title": "Business details",
+        "subtitle": "Tell us about your business so we can connect you with the right requests and customers.",
+        "categoriesPh": "e.g. Fashion, Electronics",
+        "businessCategoryPh": "e.g. Accessories, Personal care",
+        "importCountryPh": "Choose a country"
+      },
+      "review": {
+        "title": "Review your account",
+        "subtitle": "Check your details before continuing — you can edit anything that needs changing.",
+        "roles": "Role on the platform",
+        "confirm": "Confirm and continue",
+        "changeEmail": "Change email address"
+      }
+    },
+    "verify": {
+      "title": "Confirm your account",
+      "subtitle": "We've sent a verification message to your email. Check your inbox and enter the verification code here.",
+      "submit": "Confirm account",
+      "noEmail": "Didn't get the email?",
+      "resendLink": "Resend verification email",
+      "resendIn": "Resend in {{s}}s",
+      "expiredTitle": "Verification expired",
+      "expiredBody": "This verification link or code is no longer valid. You can request a new one and continue from there.",
+      "resendButton": "Resend verification",
+      "backToLogin": "Back to sign in",
+      "resendTitle": "Resend verification",
+      "resendSubtitle": "Didn't get the verification email? You can ask for it again.",
+      "sendingTo": "We'll send the verification email to",
+      "checkSpam": "Please check your inbox and your spam folder."
+    },
+    "status": {
+      "sessionTitle": "Session expired",
+      "sessionBody": "Your session has expired. Please sign in again to continue.",
+      "deniedTitle": "You can't access this page",
+      "deniedBody": "You don't have the permission needed to view this content.",
+      "deniedAction": "Back to home",
+      "setupTitle": "Your account is all set",
+      "setupBody": "Your account setup is complete. You can now continue to the next step.",
+      "setupAction": "Continue",
+      "merchantRoleFailed": "Your account was created, but the merchant role couldn't be added. Please try again.",
+      "retryMerchant": "Retry adding the merchant role"
     }
   },
   "dashboard": {
@@ -792,5 +908,60 @@
   "fulfillerDisputes": {
     "respond": "Respond",
     "responseLabel": "Your response"
+  },
+  "authUi": {
+    "back": "Back",
+    "switchLanguage": "العربية",
+    "showChars": "Show characters",
+    "hideChars": "Hide characters",
+    "stepOf": "Step {{current}} of {{total}}",
+    "otp": {
+      "group": "Verification code",
+      "digit": "Digit {{n}}"
+    }
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Invalid email address.",
+    "passwordLength": "Password must be at least 8 characters.",
+    "passwordLetter": "Password must contain at least one letter.",
+    "passwordNumber": "Password must contain at least one number.",
+    "passwordMismatch": "Passwords don't match.",
+    "fullName": "Enter your full name.",
+    "otp": "Enter the 6-digit verification code.",
+    "phone": "Enter a valid Egyptian mobile number (e.g. 1012345678).",
+    "url": "Enter a valid link starting with https://",
+    "countries": "Select at least one country."
+  },
+  "onboarding": {
+    "slideRole": "slide",
+    "slideLabel": "{{n}} of {{total}}",
+    "progress": "Intro progress",
+    "next": "Next",
+    "start": "Start with FOR YOU",
+    "skip": "Skip",
+    "slides": [
+      {
+        "title": "Products from anywhere...",
+        "highlight": "while you stay put",
+        "emoji": "🌍",
+        "body": "Send the product or cart link from any global store, and FOR YOU connects you with the right sellers.",
+        "alt": "A phone showing a product, a globe, global stores and a FOR YOU parcel"
+      },
+      {
+        "title": "Compare offers...",
+        "highlight": "and pick what suits you",
+        "emoji": "🤝",
+        "body": "Get offers from several sellers and compare price, delivery time and deposit before you choose.",
+        "alt": "Three seller offers with different prices and delivery times"
+      },
+      {
+        "title": "Choose with confidence...",
+        "highlight": "knowing every detail",
+        "emoji": "🤝",
+        "body": "See the seller or merchant details and trust score, then pick the offer that's right for you.",
+        "alt": "A verified seller card with trust points next to the best offer"
+      }
+    ]
   }
 }

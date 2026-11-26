@@ -1,31 +1,52 @@
-import { Outlet, Link } from "react-router-dom";
+import { Outlet, useMatches } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import "@/features/auth/ui/fonts";
+import { decorAssets } from "@/features/auth/ui/assets";
+import { BackButton } from "@/features/auth/ui/components";
 
+/** Route `handle` for screens inside this shell. `back` is a path, or
+ * "history" to step back through the browser history (multi-step flows). */
+export interface AuthRouteHandle {
+  back?: string | "history";
+}
+
+/**
+ * Shared shell of every pre-app form/status screen (design p5–p20): the
+ * cream ground, the teal/gold corner (top-left) and mint wave (bottom), the
+ * back arrow over the corner art, and a centred mobile-width column.
+ */
 export function AuthLayout() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const matches = useMatches();
+  const handle = matches.at(-1)?.handle as AuthRouteHandle | undefined;
+  const nextLang = i18n.resolvedLanguage === "ar" ? "en" : "ar";
+
   return (
-    <div className="relative flex min-h-full flex-col overflow-hidden bg-neutral-50">
-      {/* Ambient brand/accent wash — static (no motion) behind the auth card, kept
-          low-opacity so it reads as atmosphere, not decoration competing with the form. */}
-      <div
+    <div className="fy-screen">
+      <img src={decorAssets.cornerTop} alt="" aria-hidden="true" className="fy-decor fy-decor--top" />
+      <img
+        src={decorAssets.waveBottom}
+        alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10"
-        style={{
-          backgroundImage:
-            "radial-gradient(600px circle at 15% 10%, var(--color-brand-100), transparent 60%), radial-gradient(560px circle at 90% 30%, var(--color-accent-100), transparent 55%)",
-        }}
+        className="fy-decor fy-decor--bottom"
       />
-      <header className="flex items-center justify-between px-6 py-4">
-        <Link to="/" className="font-display text-gradient-brand text-lg font-extrabold tracking-tight">
-          {t("common.appName")}
-        </Link>
-        <LanguageSwitcher />
-      </header>
-      <main className="flex flex-1 items-center justify-center px-4 pb-16">
-        <div className="w-full max-w-md">
-          <Outlet />
-        </div>
+      <div className="fy-topbar">
+        {handle?.back ? (
+          <BackButton to={handle.back === "history" ? undefined : handle.back} />
+        ) : (
+          <span />
+        )}
+        <button
+          type="button"
+          className="fy-lang"
+          lang={nextLang}
+          onClick={() => void i18n.changeLanguage(nextLang)}
+        >
+          {t("authUi.switchLanguage")}
+        </button>
+      </div>
+      <main className="fy-column">
+        <Outlet />
       </main>
     </div>
   );

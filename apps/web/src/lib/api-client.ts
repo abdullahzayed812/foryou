@@ -51,7 +51,13 @@ apiClient.interceptors.response.use(
         config.headers.set("Authorization", `Bearer ${newToken}`);
         return apiClient(config);
       }
-      useAuthStore.getState().clear();
+      // A session that was live and could not be renewed has expired (p13);
+      // an anonymous visitor hitting a 401 is just signed out.
+      // Concurrent 401s share one failed refresh: only the first transition
+      // counts, so a later one mustn't overwrite the "expired" flag.
+      const auth = useAuthStore.getState();
+      if (auth.status === "authenticated") auth.expireSession();
+      else if (auth.status === "idle") auth.clear();
     }
 
     throw apiError;

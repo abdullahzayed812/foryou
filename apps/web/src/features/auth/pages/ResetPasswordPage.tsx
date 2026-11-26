@@ -1,105 +1,91 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { resetPasswordSchema } from "@foryou/shared";
-import { Card } from "@/components/ui/Card";
-import { TextField } from "@/components/ui/TextField";
-import { Button } from "@/components/ui/Button";
-import { ErrorBanner } from "@/components/ui/ErrorBanner";
-import { SuccessPanel } from "@/components/ui/SuccessPanel";
+import { ApiError } from "@/lib/api-error";
 import { useResetPassword } from "@/features/auth/hooks";
+import { resetFormSchema, type ResetFormValues } from "@/features/auth/form-schemas";
+import { statusAssets } from "@/features/auth/ui/assets";
+import {
+  ActionButton,
+  ApiErrorAlert,
+  PasswordField,
+  ScreenHeader,
+} from "@/features/auth/ui/components";
 
-// The shared schema covers `token` + `newPassword`; the confirm field is a
-// client-only guard, so it's added here rather than in @foryou/shared.
-const formSchema = resetPasswordSchema
-  .extend({ confirmPassword: z.string().min(1) })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "PASSWORDS_DO_NOT_MATCH",
-    path: ["confirmPassword"],
-  });
-
-type FormValues = z.infer<typeof formSchema>;
-
+/** p11 "إعادة تعيين كلمة المرور" → p12 "تم تغيير كلمة المرور بنجاح". */
 export function ResetPasswordPage() {
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
-  const token = searchParams.get("token") ?? "";
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const token = params.get("token") ?? "";
   const reset = useResetPassword();
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: { token, newPassword: "", confirmPassword: "" },
-  });
+  } = useForm<ResetFormValues>({ resolver: zodResolver(resetFormSchema) });
 
   if (!token) return <Navigate to="/forgot-password" replace />;
 
-  const onSubmit = handleSubmit(({ confirmPassword: _confirm, ...data }) => reset.mutate(data));
+  const onSubmit = handleSubmit(({ newPassword }) => reset.mutate({ token, newPassword }));
+  const fe = (m?: string) => (m ? t(m) : undefined);
 
   if (reset.isSuccess) {
     return (
-      <Card>
-        <SuccessPanel
+      <>
+        <ScreenHeader
+          illustration={{ src: statusAssets.passwordChanged, width: 210 }}
           title={t("auth.resetPassword.doneTitle")}
-          body={t("auth.resetPassword.doneBody")}
-          action={
-            <Link to="/login">
-              <Button>{t("auth.resetPassword.goToLogin")}</Button>
-            </Link>
-          }
+          subtitle={t("auth.resetPassword.doneBody")}
         />
-      </Card>
+        <ActionButton className="mt-8" onClick={() => void navigate("/login", { replace: true })}>
+          {t("auth.resetPassword.goToLogin")}
+        </ActionButton>
+      </>
     );
   }
 
+  const linkDead = reset.error instanceof ApiError && reset.error.code === "TOKEN_INVALID";
+
   return (
-    <Card>
-      <h1 className="font-display text-xl font-bold text-neutral-900">
-        {t("auth.resetPassword.title")}
-      </h1>
-      <p className="mt-1 text-sm leading-relaxed text-neutral-600">
-        {t("auth.resetPassword.subtitle")}
-      </p>
-
-      <form onSubmit={onSubmit} noValidate className="mt-6 flex flex-col gap-4">
-        <ErrorBanner error={reset.error} />
-        <input type="hidden" {...register("token")} />
-
-        <TextField
+    <>
+      <ScreenHeader
+        // p11 has no extract of its own; it reuses p10's lock-and-refresh asset.
+        illustration={{ src: statusAssets.forgotPassword, width: 190 }}
+        title={t("auth.resetPassword.title")}
+        subtitle={t("auth.resetPassword.subtitle")}
+      />
+      <form onSubmit={onSubmit} noValidate className="fy-stack mt-6">
+        <ApiErrorAlert error={reset.error}>
+          {linkDead && (
+            <Link to="/forgot-password" className="fy-link mt-1 inline-block text-[13px]">
+              {t("auth.resetPassword.requestNew")}
+            </Link>
+          )}
+        </ApiErrorAlert>
+        <PasswordField
           label={t("auth.resetPassword.newPassword")}
-          type="password"
+          labelPlacement="inside"
+          placeholder={t("auth.resetPassword.newPasswordPh")}
           autoComplete="new-password"
           hint={t("auth.register.passwordHint")}
-          error={errors.newPassword?.message}
+          error={fe(errors.newPassword?.message)}
           {...register("newPassword")}
         />
-        <TextField
+        <PasswordField
           label={t("auth.resetPassword.confirmPassword")}
-          type="password"
+          labelPlacement="inside"
+          placeholder={t("auth.resetPassword.confirmPasswordPh")}
           autoComplete="new-password"
-          error={
-            errors.confirmPassword?.message === "PASSWORDS_DO_NOT_MATCH"
-              ? t("auth.resetPassword.mismatch")
-              : errors.confirmPassword?.message
-          }
+          error={fe(errors.confirmPassword?.message)}
           {...register("confirmPassword")}
         />
-
-        <Button type="submit" loading={reset.isPending}>
+        <ActionButton type="submit" className="mt-2" loading={reset.isPending}>
           {t("auth.resetPassword.submit")}
-        </Button>
+        </ActionButton>
       </form>
-
-      <p className="mt-6 text-center text-sm text-neutral-600">
-        <Link to="/forgot-password" className="font-semibold text-brand-700 hover:underline">
-          {t("auth.resetPassword.requestNew")}
-        </Link>
-      </p>
-    </Card>
+    </>
   );
 }

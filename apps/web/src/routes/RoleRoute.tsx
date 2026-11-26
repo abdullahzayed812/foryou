@@ -9,12 +9,13 @@ import { PageSpinner } from "@/components/ui/Spinner";
  * Without this, ProtectedRoute's auth-only check let any logged-in user
  * navigate straight to another role's URL — the page would render and only
  * its data fetches would 403, instead of the route itself being off-limits.
+ * A miss lands on the shared "access denied" screen (design p14).
  */
 export function RoleRoute({ roles }: { roles: Role[] }) {
   const { data: me, isLoading } = useMe();
 
   if (isLoading || !me) return <PageSpinner />;
-  if (!roles.some((role) => me.roles.includes(role))) return <Navigate to="/dashboard" replace />;
+  if (!roles.some((role) => me.roles.includes(role))) return <Navigate to="/access-denied" replace />;
 
   return <Outlet />;
 }

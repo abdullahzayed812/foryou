@@ -12,6 +12,7 @@ import type {
   UpdateCustomerProfileInput,
   UpdateSellerProfileInput,
   UpdateMerchantProfileInput,
+  AddMerchantRoleInput,
   CreateAddressInput,
   UpdateAddressInput,
   CountryCode,
@@ -114,6 +115,10 @@ export const usersApi = {
 
   updateMerchantProfile: (input: UpdateMerchantProfileInput) =>
     apiClient.patch("/users/me/merchant-profile", input).then((r) => r.data),
+
+  /** BRD "Multiple Roles": add merchant to the signed-in account. */
+  addMerchantRole: (input: AddMerchantRoleInput) =>
+    apiClient.post("/users/me/roles/merchant", input).then((r) => r.data),
 
   listAddresses: () => apiClient.get<Address[]>("/users/me/addresses").then((r) => r.data),
 
